@@ -18,7 +18,7 @@
   const INTERSTITIAL_EVERY = 3; // kaç bölümde bir geçiş reklamı
 
   // Play Console > Uygulama içi ürünler'de bu ID'lerle ürün açılacak
-  const PRODUCT_IDS = { p1: 'kd_coins_500', p2: 'kd_coins_1500', p3: 'kd_coins_5000', noads: 'kd_noads' };
+  const PRODUCT_IDS = { starter: 'kd_starter', p1: 'kd_coins_500', p2: 'kd_coins_1500', p3: 'kd_coins_5000', noads: 'kd_noads' };
 
   const Cap = window.Capacitor;
   if (!Cap || !Cap.isNativePlatform || !Cap.isNativePlatform()) return;
@@ -124,14 +124,14 @@
       { id: PRODUCT_IDS.p1, type: ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY },
       { id: PRODUCT_IDS.p2, type: ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY },
       { id: PRODUCT_IDS.p3, type: ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY },
-      { id: PRODUCT_IDS.noads, type: ProductType.NON_CONSUMABLE, platform: Platform.GOOGLE_PLAY }
+      { id: PRODUCT_IDS.noads, type: ProductType.NON_CONSUMABLE, platform: Platform.GOOGLE_PLAY },
+      { id: PRODUCT_IDS.starter, type: ProductType.NON_CONSUMABLE, platform: Platform.GOOGLE_PLAY }
     ]);
 
     function grant(productId) {
       const k = byId[productId];
       if (!k) return;
-      if (k === 'noads') { noAds = true; store.set('kd_noads', true); banner('Reklamlar kalktı!', 'Desteğin için teşekkürler 🙏', '#2a9d8f'); }
-      else { const pk = PACKS.find(p => p.k === k); if (pk) { addCoins(pk.amt); banner('+' + pk.amt + ' para!', 'Desteğin için teşekkürler 🙏', '#2a9d8f'); } }
+      try { grantPack(k); } catch (e) {}
       try { sGold(); } catch (e) {}
     }
 
@@ -140,7 +140,8 @@
       .finished(t => t.products.forEach(p => grant(p.id)));
     // Reklamsız paketi daha önce aldıysa (yeniden kurulum) geri yükle
     S.when().productUpdated(p => {
-      if (p.id === PRODUCT_IDS.noads && p.owned) { noAds = true; store.set('kd_noads', true); }
+      if (p.id === PRODUCT_IDS.noads && p.owned) { try { grantPack('noads', true); } catch (e) {} }
+      if (p.id === PRODUCT_IDS.starter && p.owned) { try { grantPack('starter', true); } catch (e) {} }
       const k = byId[p.id], pk = PACKS.find(x => x.k === k);
       if (pk && p.pricing && p.pricing.price) pk.price = p.pricing.price; // fiyatı Play'den al
     });
