@@ -47,6 +47,19 @@
   if (P.StatusBar) { P.StatusBar.hide().catch(() => {}); }
   if (P.SplashScreen) { setTimeout(() => P.SplashScreen.hide().catch(() => {}), 600); }
 
+  /* ---------- Firebase Analytics + Crashlytics ---------- */
+  const FA = P.FirebaseAnalytics, FC = P.FirebaseCrashlytics;
+  const clean = o => { const r = {}; for (const k in o) { const v = o[k]; r[String(k).replace(/[^A-Za-z0-9_]/g, '_').slice(0, 40)] = typeof v === 'number' ? v : String(v).slice(0, 100); } return r; };
+  if (FA) {
+    window.KD_analytics = (name, params) => { try { FA.logEvent({ name: String(name).replace(/[^A-Za-z0-9_]/g, '_').slice(0, 40), params: clean(params || {}) }).catch(() => {}); } catch (e) {} };
+    try { FA.setEnabled({ enabled: true }).catch(() => {}); } catch (e) {}
+  }
+  if (FC) {
+    window.KD_err = e => { try { FC.recordException({ message: String((e && (e.stack || e.message)) || e).slice(0, 900) }).catch(() => {}); } catch (_) {} };
+    window.addEventListener('error', ev => { try { window.KD_err(ev.error || ev.message); } catch (_) {} });
+    window.addEventListener('unhandledrejection', ev => { try { window.KD_err(ev.reason); } catch (_) {} });
+  }
+
   /* ---------- Reklamlar (AdMob) ---------- */
   const AdMob = P.AdMob;
   if (AdMob) {
