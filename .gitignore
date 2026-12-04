@@ -13,3 +13,6 @@ build/
 *.apk
 *.aab
 .idea/
+
+# Firebase yapılandırması
+google-services.json
