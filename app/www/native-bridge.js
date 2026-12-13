@@ -5,7 +5,7 @@
  * YAYINDAN ÖNCE: TEST_MODE = false yap ve aşağıdaki ID'leri kendi AdMob ID'lerinle değiştir.
  */
 (function () {
-  const TEST_MODE = true;
+  const TEST_MODE = false;
 
   const AD_IDS = {
     // Google'ın resmi test ID'leri (TEST_MODE = true iken kullanılır)
